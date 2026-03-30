@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q'pals Restaurant </title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #ae9655;
+            color: #111111;
+        }
+
+        header {
+            font-style: oblique;
+            text-align: center;
+            padding: 20px;
+            background-color: #1b1917eb;
+            color: rgba(250, 100, 58, 0.919);
+            animation: fadeIn 2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 10; }
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .item {
+            background-color: rgb(207, 203, 114);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(23, 160, 107, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.884);
+        }
+
+        .item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .item h2 {
+            padding: 10px;
+            margin: 0;
+            text-align: center;
+        }
+
+        .item p {
+            padding: 0 10px 10px;
+            text-align: center;
+        }
+
+        button {
+            display: block;
+            margin: 10px auto;
+            padding: 10px 20px;
+            background-color: #1e1d1ddc;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #090909;
+        }
+
+    
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 10px;
+            }
+
+            header {
+                padding: 15px;
+            }
+
+            .item img {
+                height: 150px;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Q'pals Best Seller </h1>
+        <p>Delicious food that everyone loves!</p>
+    </header>
+
+    <div class="container">
+        <div class="item">
+            <img src="images/Burger.jpg" alt = "This is a Wagyu Beef burger steak">
+            <h2>Wagyu Beef Burger </h2>
+            <p>Bite into perfection — where flavor meets satisfaction.</p>
+            <button>View Review</button>
+        </div>
+        <div class="item">
+            <img src="images/Steak.png" alt = "This is a Wagyu Beef Steak">
+            <h2>Wagyu Beef Steak</h2>
+            <p>A Symphony of Texture and Tenderness.</p>
+            <button>View Review</button>
+        </div>
+        <div class="item">
+            <img src="images/Tomahawk.png" alt = "This is a tomahawk rib steak">
+            <h2>Tomahawk Rib Steak </h2>
+            <p>Elegance on the bone — indulgence perfected with velvety mashed perfection.</p>
+            <button>View Review</button>
+        </div>
+    </div>
+</body>
+</html>

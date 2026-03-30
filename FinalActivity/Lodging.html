@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inn-Credible Stay</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px; 
+            background: linear-gradient(to bottom, #87CEEB 0%, #F4E4BC 100%); 
+            min-height: 100vh; 
+        }
+        h1 {
+            text-align: center;
+        }
+        .room { 
+            border: 1px solid #ddd; 
+            padding: 10px; 
+            margin: 10px 0; 
+            background-color: #f9f9f9; 
+            border-radius: 10px; 
+            transition: background-color 0.3s, box-shadow 0.3s; 
+        }
+        .room:hover {
+            background-color: #cfe7e8; 
+            box-shadow: 0 4px 8px rgba(88, 88, 88, 0.1); 
+        }
+        .occupied { background-color: #f79797d4; }
+        .available { background-color: #a9f3a69d; }
+        .details { display: none; } 
+        .details.expanded { display: block; }
+        .toggle-btn { 
+            background: none; 
+            border: none; 
+            font-size: 18px; 
+            cursor: pointer; 
+            margin-left: 10px; 
+        }
+        form { 
+            margin-bottom: 20px; 
+            padding: 10px; 
+            border: 1px solid #ccc; 
+            border-radius: 10px; 
+            background-color: #FFFACD; 
+        }
+        input, select { 
+            margin: 5px; 
+            padding: 8px; 
+            width: 200px; 
+            border-radius: 10px; 
+            background-color: #E0F6FF; 
+        }
+        button { 
+            padding: 8px 12px; 
+            margin: 5px; 
+            cursor: pointer; 
+            border-radius: 10px; 
+        }
+        .hidden { display: none; }
+        .actions { margin-top: 10px; }
+        
+        
+        @media (max-width: 600px) {
+            body { margin: 10px; }
+            form { padding: 15px; }
+            input, select { width: 100%; box-sizing: border-box; } 
+            .room { margin: 10px 0; padding: 15px; } 
+            button { width: 100%; margin: 5px 0; } 
+            .toggle-btn { font-size: 20px; } 
+        }
+    </style>
+</head>
+<body>
+    <h1>Inn-Credible Stay Management System</h1>
+    
+    <form id="customerForm">
+        <input type="text" id="name" placeholder="Name" required>
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="tel" id="contact" placeholder="Contact Number" required>
+        <input type="number" id="hours" placeholder="Hours of Stay" min="1" required>
+        <select id="roomSelect" required>
+            <option value="">Select Room</option>
+        </select>
+        <button type="submit" id="submitBtn">Add Customer</button>
+        <button type="button" id="cancelBtn" class="hidden">Cancel</button>
+    </form>
+    
+    <h2>Rooms</h2>
+    <div id="roomsContainer">
+       
+    </div>
+
+    <script>
+      
+        function getRooms() {
+            const stored = localStorage.getItem('rooms');
+            if (stored) {
+                return JSON.parse(stored);
+            }
+         
+            return Array.from({length: 5}, (_, i) => ({ id: i + 1, customer: null }));
+        }
+
+    
+        function saveRooms(rooms) {
+            localStorage.setItem('rooms', JSON.stringify(rooms));
+        }
+
+        function renderRooms() {
+            const rooms = getRooms();
+            const container = document.getElementById('roomsContainer');
+            container.innerHTML = '';
+            rooms.forEach(room => {
+                const roomDiv = document.createElement('div');
+                roomDiv.className = `room ${room.customer ? 'occupied' : 'available'}`;
+                roomDiv.innerHTML = `
+                    <h3>Room ${room.id} ${room.customer ? '<button class="toggle-btn" onclick="toggleDetails(' + room.id + ')">▼</button>' : ''}</h3>
+                    ${room.customer ? `
+                        <div class="details" id="details-${room.id}">
+                            <p><strong>Name:</strong> ${room.customer.name}</p>
+                            <p><strong>Email:</strong> ${room.customer.email}</p>
+                            <p><strong>Contact:</strong> ${room.customer.contact}</p>
+                            <p><strong>Hours of Stay:</strong> ${room.customer.hours}</p>
+                            <div class="actions">
+                                <button onclick="editCustomer(${room.id})">Edit</button>
+                                <button onclick="deleteCustomer(${room.id})">Delete</button>
+                            </div>
+                        </div>
+                    ` : '<p>Available</p>'}
+                `;
+                container.appendChild(roomDiv);
+            });
+        }
+
+       
+        function toggleDetails(roomId) {
+            const detailsDiv = document.getElementById(`details-${roomId}`);
+            const toggleBtn = detailsDiv.previousElementSibling.querySelector('.toggle-btn');
+            if (detailsDiv.classList.contains('expanded')) {
+                detailsDiv.classList.remove('expanded');
+                toggleBtn.textContent = '▼';
+            } else {
+                detailsDiv.classList.add('expanded');
+                toggleBtn.textContent = '⯅';
+            }
+        }
+
+       
+        function updateRoomSelect(editingRoomId = null) {
+            const rooms = getRooms();
+            const select = document.getElementById('roomSelect');
+            select.innerHTML = '<option value="">Select Room</option>';
+            rooms.forEach(room => {
+                if (!room.customer || room.id === editingRoomId) {
+                    const option = document.createElement('option');
+                    option.value = room.id;
+                    option.textContent = `Room ${room.id}`;
+                    select.appendChild(option);
+                }
+            });
+        }
+
+       
+        document.getElementById('customerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const contact = document.getElementById('contact').value.trim();
+            const hours = parseInt(document.getElementById('hours').value);
+            const roomId = parseInt(document.getElementById('roomSelect').value);
+            if (!name || !email || !contact || !hours || hours < 1 || !roomId) return alert('Please fill in all fields correctly (hours must be at least 1).');
+
+            const rooms = getRooms();
+            const editingRoomId = this.dataset.editingRoomId;
+
+            if (editingRoomId) {
+                
+                const oldRoom = rooms.find(r => r.id == editingRoomId);
+                if (oldRoom && oldRoom.customer) {
+                    oldRoom.customer = { name, email, contact, hours };
+                  
+                    if (roomId !== editingRoomId) {
+                        const newRoom = rooms.find(r => r.id == roomId);
+                        if (newRoom && !newRoom.customer) {
+                            newRoom.customer = oldRoom.customer;
+                            oldRoom.customer = null;
+                        }
+                    }
+                }
+                delete this.dataset.editingRoomId;
+                document.getElementById('submitBtn').textContent = 'Add Customer';
+                document.getElementById('cancelBtn').classList.add('hidden');
+            } else {
+                
+                const room = rooms.find(r => r.id == roomId);
+                if (room && !room.customer) {
+                    room.customer = { name, email, contact, hours };
+                } else {
+                    return alert('Room is not available.');
+                }
+            }
+
+            saveRooms(rooms);
+            renderRooms();
+            this.reset();
+            updateRoomSelect();
+        });
+
+     
+        function editCustomer(roomId) {
+            const rooms = getRooms();
+            const room = rooms.find(r => r.id == roomId);
+            if (room && room.customer) {
+                document.getElementById('name').value = room.customer.name;
+                document.getElementById('email').value = room.customer.email;
+                document.getElementById('contact').value = room.customer.contact;
+                document.getElementById('hours').value = room.customer.hours;
+                document.getElementById('submitBtn').textContent = 'Update Customer';
+                document.getElementById('cancelBtn').classList.remove('hidden');
+                document.getElementById('customerForm').dataset.editingRoomId = roomId;
+                updateRoomSelect(roomId);
+            }
+        }
+
+       
+        function deleteCustomer(roomId) {
+            if (confirm('Are you sure you want to delete this customer?')) {
+                const rooms = getRooms();
+                const room = rooms.find(r => r.id == roomId);
+                if (room) {
+                    room.customer = null;
+                    saveRooms(rooms);
+                    renderRooms();
+                    updateRoomSelect();
+                }
+            }
+        }
+
+       
+        document.getElementById('cancelBtn').addEventListener('click', function() {
+            document.getElementById('customerForm').reset();
+            document.getElementById('submitBtn').textContent = 'Add Customer';
+            this.classList.add('hidden');
+            delete document.getElementById('customerForm').dataset.editingRoomId;
+            updateRoomSelect();
+        });
+
+     
+        renderRooms();
+        updateRoomSelect();
+    </script>
+</body>
+</html>
